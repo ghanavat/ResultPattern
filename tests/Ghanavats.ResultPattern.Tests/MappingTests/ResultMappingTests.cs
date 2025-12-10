@@ -67,9 +67,9 @@ public class ResultMappingTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -86,10 +86,10 @@ public class ResultMappingTests
     [InlineData(ErrorKind.Timeout)]
     [InlineData(ErrorKind.DependencyFailure)]
     [InlineData(ErrorKind.Unknown)]
-    public async Task ResultMapping_ShouldCorrectlyMapErrorResultOfCustomStatusCodeToResultAsync(ErrorKind expectedErrorkind)
+    public async Task ResultMapping_ShouldCorrectlyMapErrorResultOfCustomStatusCodeToResultAsync(ErrorKind expectedErrorKind)
     {
         //arrange
-        var expectedResult = Result.Error("Error message 1", expectedErrorkind);
+        var expectedResult = Result.Error("Error message 1", expectedErrorKind);
         var expectedStatusCode = StatusCodesMapper.MapStatusCode(expectedResult);
         
         //act
@@ -101,9 +101,9 @@ public class ResultMappingTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -111,7 +111,7 @@ public class ResultMappingTests
     }
     
     [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapErrorResultToResult()
+    public async Task ResultMapping_ShouldCorrectlyMapErrorResultToResultSynchronously()
     {
         //arrange
         var expectedResult = Result.Error("Error message 2");
@@ -126,9 +126,9 @@ public class ResultMappingTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -162,9 +162,9 @@ public class ResultMappingTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<ValidationProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ValidationProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<ValidationProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ValidationProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ValidationProblemDetails>();
@@ -199,9 +199,9 @@ public class ResultMappingTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<ValidationProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ValidationProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<ValidationProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ValidationProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ValidationProblemDetails>();
@@ -231,9 +231,9 @@ public class ResultMappingTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -258,9 +258,9 @@ public class ResultMappingTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();

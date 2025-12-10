@@ -67,9 +67,9 @@ public class ResultMappingGenericTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -94,9 +94,9 @@ public class ResultMappingGenericTests
 
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -129,9 +129,9 @@ public class ResultMappingGenericTests
 
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -163,9 +163,9 @@ public class ResultMappingGenericTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<ValidationProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ValidationProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<ValidationProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ValidationProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ValidationProblemDetails>();
@@ -200,9 +200,9 @@ public class ResultMappingGenericTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<ValidationProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ValidationProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<ValidationProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ValidationProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ValidationProblemDetails>();
@@ -228,9 +228,9 @@ public class ResultMappingGenericTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
@@ -255,9 +255,9 @@ public class ResultMappingGenericTests
         
         //assert
         actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>>();
+        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
         
-        var objectResult = actual as BetterProblemDetailsFactory<Microsoft.AspNetCore.Mvc.ProblemDetails>;
+        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
         objectResult.ShouldNotBeNull();
         
         objectResult.Value.ShouldBeOfType<ProblemDetails>();
