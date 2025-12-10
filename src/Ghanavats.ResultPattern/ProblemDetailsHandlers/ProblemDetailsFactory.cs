@@ -1,20 +1,20 @@
 using Microsoft.AspNetCore.Http;
-
+using Microsoft.AspNetCore.Mvc;
 
 namespace Ghanavats.ResultPattern.ProblemDetailsHandlers;
 
-internal sealed class BetterProblemDetailsFactory<TProblem> :
+internal sealed class ProblemDetailsFactory<TProblem> :
     IResult,
     IStatusCodeHttpResult,
     IContentTypeHttpResult,
     IValueHttpResult<TProblem>
-    where TProblem : Microsoft.AspNetCore.Mvc.ProblemDetails
+    where TProblem : ProblemDetails
 {
     public int? StatusCode { get; }
     public string ContentType => "application/problem+json";
     public TProblem Value { get; }
     
-    public BetterProblemDetailsFactory(int statusCode, TProblem value)
+    public ProblemDetailsFactory(int statusCode, TProblem value)
     {
         StatusCode = statusCode;
         Value = value;
@@ -27,6 +27,7 @@ internal sealed class BetterProblemDetailsFactory<TProblem> :
 
         httpContext.Response.StatusCode = StatusCode ?? StatusCodes.Status500InternalServerError;
         httpContext.Response.ContentType = ContentType;
+        
         return httpContext.Response.WriteAsJsonAsync(Value);
     }
 }
