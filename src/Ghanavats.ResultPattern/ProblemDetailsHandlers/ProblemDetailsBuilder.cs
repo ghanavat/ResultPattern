@@ -19,29 +19,31 @@ internal static class ProblemDetailsBuilder
     /// <param name="statusCode">StatusCode integer to assigning to ProblemDetails.Status.</param>
     /// <returns></returns>
     /// <exception cref="ArgumentOutOfRangeException"></exception>
-    internal static Microsoft.AspNetCore.Mvc.ProblemDetails Build(string title, string detail, 
-        int statusCode, [Optional]Uri? type)
+    internal static ProblemDetails Build(string title, string detail,
+        int statusCode, [Optional] string? type)
     {
-        return new Microsoft.AspNetCore.Mvc.ProblemDetails
+        return new ProblemDetails
         {
+            Type = type,
             Status = statusCode,
-            Type = type?.ToString(),
             Title = title,
-            Detail = detail,
+            Detail = detail
         };
     }
-    
+
     /// <summary>
     /// Builds a <see cref="ValidationProblemDetails"/> instance based on the provided parameters.
     /// </summary>
     /// <param name="errors">Dictionary of errors</param>
     /// <param name="statusCode">StatusCode mapped from ErrorKind and used for ValidationProblemDetails.Status</param>
+    /// <param name="type"></param>
     /// <returns></returns>
-    internal static ValidationProblemDetails Build(Dictionary<string, string[]> errors, 
-        int statusCode)
+    internal static ValidationProblemDetails Build(Dictionary<string, string[]> errors,
+        int statusCode, string type)
     {
         return new ValidationProblemDetails
         {
+            Type = type,
             Status = statusCode,
             Title = ProblemDetailsConstants.ValidationTitle,
             Detail = ProblemDetailsConstants.ValidationDetail,

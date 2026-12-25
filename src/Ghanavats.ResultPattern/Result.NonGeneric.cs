@@ -1,7 +1,6 @@
 ﻿using FluentValidation.Results;
 using Ghanavats.ResultPattern.Aggregate;
 using Ghanavats.ResultPattern.Enums;
-using Ghanavats.ResultPattern.Extensions;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ghanavats.ResultPattern;
@@ -14,7 +13,7 @@ public class Result : Result<Result>
 {
     /// <summary>
     /// Private constructor that is used in this class.
-    /// No need to set Status here as its default is OK.Í
+    /// No need to set Status here as its default is OK.
     /// </summary>
     private Result()
     {

@@ -59,18 +59,6 @@ public class Result<T>
     public ErrorKind? Kind { get; protected init; }
 
     /// <summary>
-    /// Gets the collection of error messages associated with this result.
-    /// </summary>
-    /// <remarks>
-    /// Used internally to populate <c>ProblemDetails.Detail</c>.  
-    /// It is excluded from JSON output to prevent leaking implementation details or duplicate error data.  
-    /// Consumers should rely on <c>ProblemDetails</c> or <c>ValidationProblemDetails</c> instead.
-    /// </remarks>
-    [JsonIgnore]
-    [EditorBrowsable(EditorBrowsableState.Never)]
-    internal IEnumerable<string> ErrorMessages { get; init; } = [];
-
-    /// <summary>
     /// Gets a dictionary of validation errors grouped by field name.
     /// </summary>
     /// <remarks>
@@ -81,6 +69,18 @@ public class Result<T>
     /// </remarks>
     [JsonIgnore]
     public IReadOnlyDictionary<string, string[]>? ValidationErrorsByField { get; protected init; }
+
+    /// <summary>
+    /// Gets the collection of error messages associated with this result.
+    /// </summary>
+    /// <remarks>
+    /// Used internally to populate <c>ProblemDetails.Detail</c>.  
+    /// It is excluded from JSON output to prevent leaking implementation details or duplicate error data.  
+    /// Consumers should rely on <c>ProblemDetails</c> or <c>ValidationProblemDetails</c> instead.
+    /// </remarks>
+    [JsonIgnore]
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    internal IEnumerable<string> ErrorMessages { get; init; } = [];
 
     /// <summary>
     /// A constructor that accepts <paramref name="data"/>.

@@ -1,9 +1,11 @@
-﻿namespace Ghanavats.ResultPattern.Enums;
+﻿using Ghanavats.ResultPattern.Attributes;
+
+namespace Ghanavats.ResultPattern.Enums;
 
 public enum ResultStatus
 {
-    Ok,
+    Ok = 0,
     Error,
-    NotFound,
-    Invalid
+    [ProblemDetailsType("https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.5")] NotFound,
+    [ProblemDetailsType("https://datatracker.ietf.org/doc/html/rfc9110#section-15.5.1")] Invalid
 }

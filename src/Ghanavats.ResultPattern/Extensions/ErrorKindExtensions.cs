@@ -5,18 +5,20 @@ namespace Ghanavats.ResultPattern.Extensions;
 
 internal static class ErrorKindExtensions
 {
-    internal static Uri GetProblemDetailsTypeUri(this ErrorKind errorKind)
+    internal static string? GetDefaultProblemDetailsTypeUri(this ErrorKind? errorKind)
     {
-        if (errorKind
-                .GetType()
-                .GetField(errorKind.ToString())?
-                .GetCustomAttributes(typeof(ProblemDetailsTypeAttribute), false)
-                .FirstOrDefault() is ProblemDetailsTypeAttribute typeAttribute 
-            && Uri.IsWellFormedUriString(typeAttribute.ProblemDetailsType, UriKind.Absolute))
+        if (errorKind is null)
         {
-            return new Uri(typeAttribute.ProblemDetailsType);
+            return null;
         }
 
-        return new Uri("about:blank");
+        var field = errorKind.GetType().GetField(errorKind.ToString()
+                                                 ?? throw new InvalidOperationException());
+        var attr = field?
+            .GetCustomAttributes(typeof(ProblemDetailsTypeAttribute), false)
+            .FirstOrDefault() as ProblemDetailsTypeAttribute;
+
+        var problemDetailsTypeUri = attr?.ProblemDetailsType;
+        return string.IsNullOrWhiteSpace(problemDetailsTypeUri) ? null : problemDetailsTypeUri;
     }
 }
