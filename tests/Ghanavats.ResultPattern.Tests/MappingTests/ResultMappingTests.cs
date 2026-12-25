@@ -1,10 +1,7 @@
-using FluentValidation;
 using FluentValidation.Results;
-using Ghanavats.ResultPattern.Constants;
 using Ghanavats.ResultPattern.Enums;
-using Ghanavats.ResultPattern.Helpers;
 using Ghanavats.ResultPattern.Mapping;
-using Ghanavats.ResultPattern.ProblemDetailsHandlers;
+using Ghanavats.ResultPattern.Tests.DummyData;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
@@ -14,258 +11,142 @@ namespace Ghanavats.ResultPattern.Tests.MappingTests;
 
 public class ResultMappingTests
 {
-    [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapSuccessResultToResultAsync()
-    {
-        //arrange
-        var expectedResult = Result.Success();
-        
-        //act
-        var actual = await expectedResult.ToResultAsync();
+    private const string Rfc = "https://datatracker.ietf.org/doc/html/rfc9110#";
 
-        //assert
-        actual.ShouldNotBeNull();
-        
-        var objectResult = actual as Ok<Result<Result>>;
-        objectResult.ShouldNotBeNull();
-        objectResult.Value.ShouldBeOfType<Result>();
-        objectResult.Value.Data.ShouldBeNull();
-        objectResult.StatusCode.ShouldBe(200);
-    }
-    
-    [Fact]
-    public void ResultMapping_ShouldCorrectlyMapSuccessResultToResult()
+    private readonly DummyController _controller = new()
     {
-        //arrange
-        var expectedResult = Result.Success();
-        
-        //act
-        var actual = expectedResult.ToResult();
-
-        //assert
-        actual.ShouldNotBeNull();
-        
-        var objectResult = actual as Ok<Result<Result>>;
-        objectResult.ShouldNotBeNull();
-        objectResult.Value.ShouldBeOfType<Result>();
-        objectResult.Value.Data.ShouldBeNull();
-        objectResult.StatusCode.ShouldBe(200);
-    }
-    
-    [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapErrorResultToResultAsync()
-    {
-        //arrange
-        var expectedResult = Result.Error("Error message 1");
-        
-        //act
-        var actual = await expectedResult.ToResultAsync();
-        await actual.ExecuteAsync(new DefaultHttpContext
+        ControllerContext = new ControllerContext
         {
-            Response = { Body = new MemoryStream() }
-        });
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
-        
-        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
-        objectResult.ShouldNotBeNull();
-        
-        objectResult.Value.ShouldBeOfType<ProblemDetails>();
-        objectResult.Value.Title.ShouldBe("Unknown. There has been a problem with your request.");
-        objectResult.Value.Detail.ShouldBe("Error message 1");
-        objectResult.StatusCode.ShouldBe(StatusCodes.Status500InternalServerError);
-    }
-    
-    [Theory]
-    [InlineData(ErrorKind.Conflict)]
-    [InlineData(ErrorKind.Unauthorized)]
-    [InlineData(ErrorKind.Forbidden)]
-    [InlineData(ErrorKind.RateLimited)]
-    [InlineData(ErrorKind.Timeout)]
-    [InlineData(ErrorKind.DependencyFailure)]
-    [InlineData(ErrorKind.Unknown)]
-    public async Task ResultMapping_ShouldCorrectlyMapErrorResultOfCustomStatusCodeToResultAsync(ErrorKind expectedErrorKind)
-    {
-        //arrange
-        var expectedResult = Result.Error("Error message 1", expectedErrorKind);
-        var expectedStatusCode = StatusCodesMapper.MapStatusCode(expectedResult);
-        
-        //act
-        var actual = await expectedResult.ToResultAsync();
-        await actual.ExecuteAsync(new DefaultHttpContext
-        {
-            Response = { Body = new MemoryStream() }
-        });
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
-        
-        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
-        objectResult.ShouldNotBeNull();
-        
-        objectResult.Value.ShouldBeOfType<ProblemDetails>();
-        objectResult.Value.Status.ShouldBe(expectedStatusCode);
-    }
-    
-    [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapErrorResultToResultSynchronously()
-    {
-        //arrange
-        var expectedResult = Result.Error("Error message 2");
-        
-        //act
-        var actual = expectedResult.ToResult();
-        await actual.ExecuteAsync(new DefaultHttpContext
-        {
-            Request = { Path = "/some/test/path" },
-            Response = { Body = new MemoryStream() }
-        });
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
-        
-        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
-        objectResult.ShouldNotBeNull();
-        
-        objectResult.Value.ShouldBeOfType<ProblemDetails>();
-        objectResult.Value.Title.ShouldBe("Unknown. There has been a problem with your request.");
-        objectResult.Value.Detail.ShouldBe("Error message 2");
-        objectResult.StatusCode.ShouldBe(StatusCodes.Status500InternalServerError);
-        objectResult.Value.Instance.ShouldNotBeNull();
-    }
-    
-    [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapInvalidResultToResultAsync()
-    {
-        //arrange
-        var expectedResult = Result.Invalid(new ValidationResult
-        {
-            Errors = [new ValidationFailure
+            HttpContext = new DefaultHttpContext
             {
-                ErrorCode = "Error code test",
-                ErrorMessage = "Error message test 1",
-                PropertyName = "PropertyTest1",
-                Severity = Severity.Error
-            }]
-        });
-        
-        //act
-        var actual = await expectedResult.ToResultAsync();
-        await actual.ExecuteAsync(new DefaultHttpContext
-        {
-            Response = { Body = new MemoryStream() }
-        });
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<ProblemDetailsFactory<ValidationProblemDetails>>();
-        
-        var objectResult = actual as ProblemDetailsFactory<ValidationProblemDetails>;
-        objectResult.ShouldNotBeNull();
-        
-        objectResult.Value.ShouldBeOfType<ValidationProblemDetails>();
-        objectResult.Value.Title.ShouldBe(ProblemDetailsConstants.ValidationTitle);
-        objectResult.Value.Detail.ShouldBe(ProblemDetailsConstants.ValidationDetail);
-        objectResult.Value.Errors.ShouldNotBeEmpty();
-        objectResult.Value.Status.ShouldBe(StatusCodes.Status400BadRequest);
-    }
-    
-    [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapInvalidResultToResult()
-    {
-        //arrange
-        var expectedResult = Result.Invalid(new ValidationResult
-        {
-            Errors = [new ValidationFailure
-            {
-                ErrorCode = "Error code test 2",
-                ErrorMessage = "Error message test 1",
-                PropertyName = "PropertyTest2",
-                Severity = Severity.Error
-            }]
-        });
-        
-        //act
-        var actual = expectedResult.ToResult();
-        await actual.ExecuteAsync(new DefaultHttpContext
-        {
-            Request = { Path = "/some/test/path" },
-            Response = { Body = new MemoryStream() }
-        });
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<ProblemDetailsFactory<ValidationProblemDetails>>();
-        
-        var objectResult = actual as ProblemDetailsFactory<ValidationProblemDetails>;
-        objectResult.ShouldNotBeNull();
-        
-        objectResult.Value.ShouldBeOfType<ValidationProblemDetails>();
-        objectResult.Value.Title.ShouldBe(ProblemDetailsConstants.ValidationTitle);
-        objectResult.Value.Detail.ShouldBe(ProblemDetailsConstants.ValidationDetail);
-        objectResult.Value.Errors.ShouldNotBeEmpty();
-        objectResult.Value.Status.ShouldBe(StatusCodes.Status400BadRequest);
-        objectResult.Value.Instance.ShouldNotBeNull();
-    }
-
-    [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapNotFoundResultToResultAsync()
-    {
-        //arrange
-        var expectedResult = Result.NotFound();
-        
-        //act
-        var actual = await expectedResult.ToResultAsync();
-        await actual.ExecuteAsync(new DefaultHttpContext
-        {
-            Request = { Path = "/some/test/path" },
-            Response =
-            {
-                Body = new MemoryStream()
+                Request = { Path = "/users" },
+                TraceIdentifier = "request-1"
             }
-        });
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
-        
-        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
-        objectResult.ShouldNotBeNull();
-        
-        objectResult.Value.ShouldBeOfType<ProblemDetails>();
-        objectResult.Value.Title.ShouldBe("Not found.");
-        objectResult.Value.Detail.ShouldBe("The requested resource was not found.");
-        objectResult.Value.Status.ShouldBe(StatusCodes.Status404NotFound);
-        objectResult.Value.Instance.ShouldNotBeNull();
-    }
-    
-    [Fact]
-    public async Task ResultMapping_ShouldCorrectlyMapNotFoundResultToResult()
+        }
+    };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Success_preserves_the_original_envelope(bool useAsync)
     {
-        //arrange
-        var expectedResult = Result.NotFound();
-        
-        //act
-        var actual = expectedResult.ToResult();
-        await actual.ExecuteAsync(new DefaultHttpContext
+        var result = Result.Success();
+        var minimal = useAsync ? await result.ToResultAsync() : result.ToResult();
+        var mvc = useAsync ? await result.ToActionResultAsync(_controller) : result.ToActionResult(_controller);
+
+        minimal.ShouldBeOfType<Ok<Result<Result>>>().Value.ShouldBeSameAs(result);
+        mvc.ShouldBeOfType<OkObjectResult>().Value.ShouldBeSameAs(result);
+        result.Data.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Typed_success_preserves_the_payload_and_message(bool useAsync)
+    {
+        var result = Result<string>.Success("Data", "Saved");
+        var minimal = useAsync ? await result.ToResultAsync() : result.ToResult();
+        var mvc = useAsync ? await result.ToActionResultAsync(_controller) : result.ToActionResult(_controller);
+
+        minimal.ShouldBeOfType<Ok<Result<string>>>().Value.ShouldBeSameAs(result);
+        mvc.ShouldBeOfType<OkObjectResult>().Value.ShouldBeSameAs(result);
+        result.Data.ShouldBe("Data");
+        result.SuccessMessage.ShouldBe("Saved");
+    }
+
+    public static TheoryData<ErrorKind, int, string> ErrorCases => new()
+    {
+        { ErrorKind.Unknown, 500, Rfc + "section-15.6.1" },
+        { ErrorKind.Conflict, 409, Rfc + "section-15.5.10" },
+        { ErrorKind.BusinessRule, 409, Rfc + "section-15.5.10" },
+        { ErrorKind.Unauthorized, 401, Rfc + "section-15.5.2" },
+        { ErrorKind.Forbidden, 403, Rfc + "section-15.5.4" },
+        { ErrorKind.RateLimited, 429, "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/429" },
+        { ErrorKind.Timeout, 504, Rfc + "name-504-gateway-timeout" },
+        { ErrorKind.DependencyFailure, 502, Rfc + "section-15.6.3" },
+    };
+
+    [Theory]
+    [MemberData(nameof(ErrorCases))]
+    public async Task Error_kind_determines_status_and_problem_type(ErrorKind kind, int status, string type)
+    {
+        var result = Result.Error("Failed", kind);
+        var typed = Result<string>.Error("Failed", kind);
+
+        Check(result.ToResult(), result.ToActionResult(_controller));
+        Check(await result.ToResultAsync(), await result.ToActionResultAsync(_controller));
+        Check(typed.ToResult(), typed.ToActionResult(_controller));
+        Check(await typed.ToResultAsync(), await typed.ToActionResultAsync(_controller));
+
+        void Check(IResult minimal, IActionResult mvc)
         {
-            Response = { Body = new MemoryStream() }
-        });
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<ProblemDetailsFactory<ProblemDetails>>();
-        
-        var objectResult = actual as ProblemDetailsFactory<ProblemDetails>;
-        objectResult.ShouldNotBeNull();
-        
-        objectResult.Value.ShouldBeOfType<ProblemDetails>();
-        objectResult.Value.Title.ShouldBe("Not found.");
-        objectResult.Value.Detail.ShouldBe("The requested resource was not found.");
-        objectResult.Value.Status.ShouldBe(StatusCodes.Status404NotFound);
+            AssertProblem<ProblemDetails>(minimal, mvc.ShouldBeOfType<ObjectResult>(), status,
+                type, $"{kind}. There has been a problem with your request.", "Failed");
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task NotFound_returns_a_404_problem(bool useAsync)
+    {
+        var result = Result.NotFound();
+        var typed = Result<string>.NotFound();
+
+        Check(useAsync ? await result.ToResultAsync() : result.ToResult(),
+            useAsync ? await result.ToActionResultAsync(_controller) : result.ToActionResult(_controller));
+        Check(useAsync ? await typed.ToResultAsync() : typed.ToResult(),
+            useAsync ? await typed.ToActionResultAsync(_controller) : typed.ToActionResult(_controller));
+
+        static void Check(IResult minimal, IActionResult mvc)
+        {
+            AssertProblem<ProblemDetails>(minimal, mvc.ShouldBeOfType<NotFoundObjectResult>(), 404,
+                Rfc + "section-15.5.5", "Not found.", "The requested resource was not found.");
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Invalid_returns_field_errors_as_a_validation_problem(bool useAsync)
+    {
+        var validation = new ValidationResult([new ValidationFailure("Name", "Required")]);
+        var result = Result.Invalid(validation);
+        var typed = Result<string>.Invalid(validation);
+
+        Check(useAsync ? await result.ToResultAsync() : result.ToResult(),
+            useAsync ? await result.ToActionResultAsync(_controller) : result.ToActionResult(_controller));
+        Check(useAsync ? await typed.ToResultAsync() : typed.ToResult(),
+            useAsync ? await typed.ToActionResultAsync(_controller) : typed.ToActionResult(_controller));
+
+        static void Check(IResult minimal, IActionResult mvc)
+        {
+            AssertProblem<ValidationProblemDetails>(minimal, mvc.ShouldBeOfType<BadRequestObjectResult>(), 400,
+                Rfc + "section-15.5.1", "One or more validation errors occurred.",
+                "Your request is invalid. See the 'errors' property for details.",
+                problem => problem.Errors["Name"].Single().ShouldBe("Required"));
+        }
+    }
+
+    private static void AssertProblem<TProblem>(IResult minimal, ObjectResult mvc, int status,
+        string type, string title, string detail, Action<TProblem>? check = null) where TProblem : ProblemDetails
+    {
+        minimal.ShouldBeAssignableTo<IStatusCodeHttpResult>().StatusCode.ShouldBe(status);
+        minimal.ShouldBeAssignableTo<IContentTypeHttpResult>().ContentType.ShouldBe("application/problem+json");
+        mvc.StatusCode.ShouldBe(status);
+
+        var minimalProblem = minimal.ShouldBeAssignableTo<IValueHttpResult<TProblem>>().Value.ShouldBeOfType<TProblem>();
+        var mvcProblem = mvc.Value.ShouldBeOfType<TProblem>();
+        mvcProblem.Instance.ShouldBe("/users");
+        mvcProblem.Extensions["traceId"].ShouldBe("request-1");
+
+        foreach (var problem in new[] { minimalProblem, mvcProblem })
+        {
+            problem.Status.ShouldBe(status);
+            problem.Type.ShouldBe(type);
+            problem.Title.ShouldBe(title);
+            problem.Detail.ShouldBe(detail);
+            check?.Invoke(problem);
+        }
     }
 }

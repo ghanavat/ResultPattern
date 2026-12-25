@@ -1,72 +1,52 @@
+using Ghanavats.ResultPattern.Helpers;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ghanavats.ResultPattern.Mapping;
 
+/// <summary>Maps service results to ASP.NET Core controller responses.</summary>
 public static class ActionResultMapping
 {
-    /// <summary>
-    /// Converts a non-generic <see cref="Result"/> instance into an <see cref="IActionResult"/> 
-    /// for use in ASP.NET MVC controllers.
-    /// </summary>
-    /// <param name="result">The result instance to convert.</param>
-    /// <param name="controller">The controller used to generate the response.</param>
-    /// <returns>
-    /// A <see cref="ValueTask{IActionResult}"/> representing the HTTP response mapped 
-    /// from the <paramref name="result"/> status and data.
-    /// </returns>
-    public static ValueTask<IActionResult> ToActionResultAsync(this Result result,
-        ControllerBase controller)
+    /// <summary>Returns the success envelope or a problem response.</summary>
+    public static IActionResult ToActionResult(this Result result, ControllerBase controller)
+        => result.ToActionResult<Result>(controller);
+
+    /// <summary>Returns the success envelope or a problem response.</summary>
+    public static IActionResult ToActionResult<T>(this Result<T> result, ControllerBase controller)
+        => result.ToActionResult(controller, null);
+
+    /// <summary>Configures problem details for this response only. Success skips the callback.</summary>
+    public static IActionResult ToActionResult<T>(this Result<T> result, ControllerBase controller,
+        Action<ProblemDetailsOptions>? mappingOptions)
     {
-        return new ValueTask<IActionResult>(result.ToActionResultBase(controller));
+        ArgumentNullException.ThrowIfNull(result);
+        ArgumentNullException.ThrowIfNull(controller);
+
+        if (result.IsSuccess())
+            return controller.Ok(result);
+
+        var problem = ProblemDetailsMapping.Create(result, mappingOptions);
+        if (controller.HttpContext is { } context)
+            ProblemDetailsMapping.AddRequestDetails(problem, context);
+
+        return problem.Status switch
+        {
+            StatusCodes.Status400BadRequest => controller.BadRequest(problem),
+            StatusCodes.Status404NotFound => controller.NotFound(problem),
+            _ => controller.StatusCode(problem.Status!.Value, problem)
+        };
     }
-    
-    /// <summary>
-    /// Converts a generic <see cref="Result{T}"/> instance into an <see cref="IActionResult"/> 
-    /// for use in ASP.NET MVC controllers.
-    /// </summary>
-    /// <typeparam name="T">The type of the value contained in the result.</typeparam>
-    /// <param name="result">The result instance to convert.</param>
-    /// <param name="controller">The controller used to generate the response.</param>
-    /// <returns>
-    /// A <see cref="ValueTask{IActionResult}"/> representing the HTTP response mapped 
-    /// from the <paramref name="result"/> status and value.
-    /// </returns>
-    public static ValueTask<IActionResult> ToActionResultAsync<T>(this Result<T> result,
-        ControllerBase controller)
-    {
-        return new ValueTask<IActionResult>(result.ToActionResultBase(controller));
-    }
-    
-    /// <summary>
-    /// Converts a non-generic <see cref="Result"/> instance into an <see cref="IActionResult"/> 
-    /// for use in ASP.NET MVC controllers.
-    /// </summary>
-    /// <param name="result">The result instance to convert.</param>
-    /// <param name="controller">The controller used to generate the response.</param>
-    /// <returns>
-    /// An <see cref="IActionResult"/> representing the HTTP response mapped 
-    /// from the <paramref name="result"/> status and data.
-    /// </returns>
-    public static IActionResult ToActionResult(this Result result,
-        ControllerBase controller)
-    {
-        return result.ToActionResultBase(controller);
-    }
-    
-    /// <summary>
-    /// Converts a generic <see cref="Result{T}"/> instance into an <see cref="IActionResult"/> 
-    /// for use in ASP.NET Core controllers.
-    /// </summary>
-    /// <typeparam name="T">The type of the value contained in the result.</typeparam>
-    /// <param name="result">The result instance to convert.</param>
-    /// <param name="controller">The controller used to generate the response.</param>
-    /// <returns>
-    /// An <see cref="IActionResult"/> representing the HTTP response mapped 
-    /// from the <paramref name="result"/> status and value.
-    /// </returns>
-    public static IActionResult ToActionResult<T>(this Result<T> result,
-        ControllerBase controller)
-    {
-        return result.ToActionResultBase(controller);
-    }
+
+    /// <summary>Wraps the mapped response in a completed value task.</summary>
+    public static ValueTask<IActionResult> ToActionResultAsync(this Result result, ControllerBase controller)
+        => new(result.ToActionResult(controller));
+
+    /// <summary>Wraps the mapped response in a completed value task.</summary>
+    public static ValueTask<IActionResult> ToActionResultAsync<T>(this Result<T> result, ControllerBase controller)
+        => new(result.ToActionResult(controller));
+
+    /// <summary>Wraps the configured response in a completed value task.</summary>
+    public static ValueTask<IActionResult> ToActionResultAsync<T>(this Result<T> result, ControllerBase controller,
+        Action<ProblemDetailsOptions> mappingOptions)
+        => new(result.ToActionResult(controller, mappingOptions));
 }

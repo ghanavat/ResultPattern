@@ -2,9 +2,7 @@
 
     <PropertyGroup>
         <Authors>Saeed Ghanavat</Authors>
-        <Description>A simple result pattern package to achieve API/Services/Handlers consistent response.
-            Common result statuses, Error/NotFound/Invalid, and Success are handled and encapsulated in this package.
-        </Description>
+        <Description>Typed service results with FluentValidation support and consistent HTTP responses for ASP.NET Core Minimal APIs and MVC controllers.</Description>
 
         <Company>Ghanavas Tech - https://ghanavats.tech</Company>
         <PackageId>Ghanavats.ResultPattern</PackageId>
@@ -12,7 +10,7 @@
         <PackageTags>result-pattern</PackageTags>
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/ghanavat/ResultPattern</RepositoryUrl>
-        <Version>2.0.1</Version>
+        <Version>2.1.0</Version>
         
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>

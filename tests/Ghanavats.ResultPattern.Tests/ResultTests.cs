@@ -1,8 +1,6 @@
-﻿using FluentValidation;
 using FluentValidation.Results;
 using Ghanavats.ResultPattern.Enums;
 using Ghanavats.ResultPattern.Helpers;
-using Ghanavats.ResultPattern.Tests.DummyData;
 using Shouldly;
 
 namespace Ghanavats.ResultPattern.Tests;
@@ -10,242 +8,132 @@ namespace Ghanavats.ResultPattern.Tests;
 public class ResultTests
 {
     [Fact]
-    public void ResultConstructorWithData_ShouldBeInitialised_WithCorrectValueAndStatus()
+    public void Constructor_and_success_factory_preserve_the_payload()
     {
-        //Arrange/Act
-        var sut = new Result<int>(1234);
-        
-        //Assert
-        sut.ShouldNotBeNull();
-        sut.Status.ShouldBe(ResultStatus.Ok);
-    }
-    
-    [Fact]
-    public void ResultConstructorWithStatus_ShouldBeInitialised_WithCorrectValueAndStatus()
-    {
-        //Arrange/Act
-        var sut = new Result<int>(ResultStatus.Ok);
-        
-        //Assert
-        sut.ShouldNotBeNull();
-        sut.IsSuccess().ShouldBeTrue();
-        sut.Status.ShouldBe(ResultStatus.Ok);
-    }
-
-    [Fact]
-    public void ResultSuccessWithDataAndSuccessMessage_ShouldCorrectlySetStatusWithData()
-    {
-        //arrange/act
-        var actual = Result<string>.Success("SomeValue", "Successfully executed.");
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ErrorMessages.ShouldBeEmpty();
-        actual.Status.ShouldBe(ResultStatus.Ok);
-        actual.Data.ShouldNotBeNull();
-        actual.Data.GetType().Name.ShouldBe("String");
-        actual.IsSuccess().ShouldBeTrue();
-        actual.SuccessMessage.ShouldBe("Successfully executed.");
-    }
-    
-    [Fact]
-    public void ResultSuccessWithData_ShouldCorrectlySetStatusWithData()
-    {
-        //arrange/act
-        var actual = Result<int>.Success(1234);
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ErrorMessages.ShouldBeEmpty();
-        actual.Status.ShouldBe(ResultStatus.Ok);
-        actual.Data.ShouldBe(1234);
-        actual.IsSuccess().ShouldBeTrue();
-    }
-    
-    [Fact]
-    public void ResultNonGenericSuccessWithDataAndSuccessMessage_ShouldCorrectlySetStatusWithData()
-    {
-        //arrange/act
-        var actual = Result.Success();
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ErrorMessages.ShouldBeEmpty();
-        actual.Status.ShouldBe(ResultStatus.Ok);
-        actual.Data.ShouldBeNull();
-        actual.IsSuccess().ShouldBeTrue();
-    }
-    
-    [Fact]
-    public void ResultError_ShouldCorrectlySetStatusWithNullData()
-    {
-        //arrange/act
-        var actual = Result<string>.Error("Something wrong happened.");
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ErrorMessages.ShouldNotBeEmpty();
-        actual.Status.ShouldBe(ResultStatus.Error);
-        actual.Data.ShouldBeNull();
-        actual.IsSuccess().ShouldBeFalse();
-    }
-    
-    [Fact]
-    public void ResultNonGenericInvalid_ShouldCorrectlySetStatusAndValidationErrors()
-    {
-        //arrange/act
-        var expectedValidationResult = new ValidationResult
+        foreach (var result in new[] { new Result<int>(42), Result<int>.Success(42) })
         {
-            Errors = [
-                new ValidationFailure
-                {
-                    ErrorMessage = "Test validation failure message.",
-                    ErrorCode = "ErrorCodeTest",
-                    PropertyName = "TestProperty",
-                    Severity = Severity.Error
-                }
-            ]
-        };
-        
-        var actual = Result.Invalid(expectedValidationResult);
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ErrorMessages.ShouldBeEmpty();
-        actual.Status.ShouldBe(ResultStatus.Invalid);
-        actual.Data.ShouldBeNull();
-        actual.IsSuccess().ShouldBeFalse();
-    }
-    
-    [Fact]
-    public void ResultInvalid_ShouldCorrectlySetStatusAndValidationErrors()
-    {
-        //arrange/act
-        var expectedValidationResult = new ValidationResult
-        {
-            Errors = [
-                new ValidationFailure
-                {
-                    ErrorMessage = "Test validation failure message.",
-                    ErrorCode = "ErrorCodeTest",
-                    PropertyName = "DummyFieldOne",
-                    Severity = Severity.Error
-                }
-            ]
-        };
-        
-        var actual = Result<DummyResponseModel>.Invalid(expectedValidationResult);
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ValidationErrorsByField.ShouldNotBeNull();
-        actual.ErrorMessages.ShouldBeEmpty();
-        actual.Status.ShouldBe(ResultStatus.Invalid);
-        actual.Data.ShouldBeNull();
-        actual.IsSuccess().ShouldBeFalse();
-
-        foreach (var item in actual.ValidationErrorsByField)
-        {
-            item.Key.ShouldNotBeNullOrEmpty();
-            item.Value.ShouldNotBeNull();
+            result.Data.ShouldBe(42);
+            result.IsSuccess().ShouldBeTrue();
+            result.Status.ShouldBe(ResultStatus.Ok);
+            result.SuccessMessage.ShouldBeEmpty();
+            result.ErrorMessages.ShouldBeEmpty();
+            result.ValidationErrorsByField.ShouldBeNull();
+            result.Kind.ShouldBeNull();
         }
     }
 
     [Fact]
-    public void ResultInvalid_ShouldCorrectlyPopulateResultForNonFluentValidationConsumers()
+    public void Success_accepts_an_optional_message()
     {
-        //assert/act
-        var validationErrors = new Dictionary<string, string[]>
+        var result = Result<string>.Success("Sam", "User found.");
+
+        result.IsSuccess().ShouldBeTrue();
+        result.Data.ShouldBe("Sam");
+        result.SuccessMessage.ShouldBe("User found.");
+    }
+
+    [Fact]
+    public void Success_without_data_converts_to_the_default_payload()
+    {
+        var result = Result.Success();
+        Result<string> typed = result;
+        Result<int> number = result;
+
+        result.IsSuccess().ShouldBeTrue();
+        result.Data.ShouldBeNull();
+        typed.IsSuccess().ShouldBeTrue();
+        typed.Data.ShouldBeNull();
+        typed.SuccessMessage.ShouldBeEmpty();
+        typed.ErrorMessages.ShouldBeEmpty();
+        number.Data.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Implicit_conversion_round_trips_the_payload()
+    {
+        Result<string> result = "Sam";
+        string payload = result;
+
+        result.IsSuccess().ShouldBeTrue();
+        payload.ShouldBe("Sam");
+    }
+
+    [Fact]
+    public void Error_defaults_to_unknown_and_exposes_its_message()
+    {
+        var result = Result<string>.Error("Failed");
+
+        result.IsSuccess().ShouldBeFalse();
+        result.IsError().ShouldBeTrue();
+        result.Kind.ShouldBe(ErrorKind.Unknown);
+        result.ErrorMessages.Single().ShouldBe("Failed");
+        result.Data.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Implicit_conversion_preserves_error_kind_and_message()
+    {
+        Result<int> result = Result.Error("Already exists", ErrorKind.Conflict);
+
+        result.Status.ShouldBe(ResultStatus.Error);
+        result.Kind.ShouldBe(ErrorKind.Conflict);
+        result.ErrorMessages.Single().ShouldBe("Already exists");
+        result.Data.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Missing_resources_are_distinct_from_operational_errors()
+    {
+        Result<string> converted = Result.NotFound();
+        foreach (var result in new[] { converted, Result<string>.NotFound() })
         {
-            ["SomeKey"] = ["Some error message 1", "Some error message 2"]
-        };
-        
-        var expectedResult = Result<string>.Invalid(validationErrors);
-        
-        //arrange
-        expectedResult.ShouldNotBeNull();
-        expectedResult.ValidationErrorsByField.ShouldNotBeNull();
-        expectedResult.ValidationErrorsByField.ShouldNotBeEmpty();
-        expectedResult.IsInvalid().ShouldBeTrue();
+            result.IsNotFound().ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
+            result.IsError().ShouldBeFalse();
+            result.Data.ShouldBeNull();
+            result.ErrorMessages.ShouldBeEmpty();
+        }
     }
 
     [Fact]
-    public void ResultInvalidNonGeneric_ShouldCorrectlyPopulateResultForNonFluentValidationConsumers()
+    public void FluentValidation_groups_messages_by_field_in_order()
     {
-        //assert/act
-        var validationErrors = new Dictionary<string, string[]>
+        var validation = new ValidationResult([
+            new ValidationFailure("Email", "Required"),
+            new ValidationFailure("Name", "Too long"),
+            new ValidationFailure("Email", "Invalid format")
+        ]);
+
+        Result<string> converted = Result.Invalid(validation);
+        foreach (var result in new[] { converted, Result<string>.Invalid(validation) })
         {
-            ["SomeKey"] = ["Some error message 1", "Some error message 2"]
-        };
-        
-        var expectedResult = Result.Invalid(validationErrors);
-        
-        //arrange
-        expectedResult.ShouldNotBeNull();
-        expectedResult.ValidationErrorsByField.ShouldNotBeNull();
-        expectedResult.ValidationErrorsByField.ShouldNotBeEmpty();
-        expectedResult.IsInvalid().ShouldBeTrue();
+            result.IsInvalid().ShouldBeTrue();
+            result.IsSuccess().ShouldBeFalse();
+            result.ErrorMessages.ShouldBeEmpty();
+            result.Data.ShouldBeNull();
+            var fields = result.ValidationErrorsByField.ShouldNotBeNull();
+            fields["Email"].ShouldBe(new[] { "Required", "Invalid format" });
+            fields["Name"].Single().ShouldBe("Too long");
+        }
     }
-    
-    [Fact]
-    public void ResultNotFound_ShouldCorrectlySetStatus()
-    {
-        //arrange/act
-        var actual = Result<string>.NotFound();
-        
-        //assert
-        actual.ShouldNotBeNull();
-        actual.Status.ShouldBe(ResultStatus.NotFound);
-        actual.Data.ShouldBeNull();
-        actual.IsSuccess().ShouldBeFalse();
-    }
-    
-    [Fact]
-    public void Result_ImplicitOperator_ShouldCorrectlyConvertTheDataTypeToResultOfTypeImplicitly()
-    {
-        //arrange
-        var sut = new DummyFeatureService();
-        
-        //act
-        var actual = sut.DoSomething();
 
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<Result<DummyResponseModel>>();
-        actual.IsSuccess().ShouldBeTrue();
-        actual.Data.ShouldNotBeNull();
-    }
-    
     [Fact]
-    public void Result_ImplicitOperator_ShouldCorrectlyConvertTheResultOfGenericTypeToTheDataType()
+    public void Dictionary_validation_copies_the_fields_and_their_messages()
     {
-        //arrange
-        var sut = new DummyFeatureService();
-        
-        //act
-        var actual = sut.DoSomethingImplicitConversionOfResultGenericToDataType();
+        var errors = new Dictionary<string, string[]> { ["Name"] = ["Required"] };
+        var result = Result.Invalid(errors);
+        var typed = Result<int>.Invalid(errors);
+        Result<int> converted = result;
 
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<DummyResponseModel>();
-    }
-    
-    [Fact]
-    public void Result_ImplicitOperator_ShouldCorrectlyConvertNonGenericResultToGenericResultWithDefaultState()
-    {
-        //arrange
-        var sut = new DummyFeatureService();
-        
-        //act
-        var actual = sut.DoSomethingImplicitConversionOfNonGenericResultToGenericResultWithDefault();
+        errors["Name"][0] = "Changed";
+        errors.Clear();
 
-        //assert
-        actual.ShouldNotBeNull();
-        actual.ShouldBeOfType<Result<DummyResponseModel>>();
-        actual.IsSuccess().ShouldBeTrue();
-        actual.Data.ShouldBeNull();
-        actual.ErrorMessages.ShouldBeEmpty();
-        actual.SuccessMessage.ShouldBeEmpty();
-        actual.Status.ShouldBe(ResultStatus.Ok);
+        result.IsInvalid().ShouldBeTrue();
+        result.ValidationErrorsByField.ShouldNotBeNull()["Name"].Single().ShouldBe("Required");
+        foreach (var value in new[] { typed, converted })
+        {
+            value.IsInvalid().ShouldBeTrue();
+            value.ValidationErrorsByField.ShouldNotBeNull()["Name"].Single().ShouldBe("Required");
+        }
     }
 }

@@ -1,59 +1,46 @@
 # Ghanavats.ResultPattern
-A Robust and Flexible Result Handling Framework for Modern Applications
 
-## Overview
-Ghanavats.ResultPattern is a small/simple, unambitious framework designed to bring consistency 
-and flexibility to result handling in your applications. 
-Whether you need to return simple success/error outcomes or handle complex validation scenarios, 
-this solution provides the tools you need to implement robust result patterns effortlessly.
+Return a typed value, a validation failure, a missing resource, or an operational error from a .NET service.
+Map the same result to an ASP.NET Core Minimal API or controller response at the endpoint.
 
-The idea behind this was to learn the Result Pattern by implementing it in a good way. 
-The plan was not and is not to get all developers, worldwide, to adopt it. 
-Instead, to teach myself, and maybe if I am lucky, to show you what it may look like. 
+```sh
+dotnet add package Ghanavats.ResultPattern
+```
 
-## The solution includes
+The package targets .NET 10 and includes FluentValidation support. No result-specific service registration is required.
 
-1. **Ghanavats.ResultPattern**
+```csharp
+using Ghanavats.ResultPattern;
+using Ghanavats.ResultPattern.Mapping;
 
-    A fully-featured implementation of the result pattern, offering generic results for any type, extensions for FluentAssertions, and comprehensive validation support.
-By leveraging this solution, developers can simplify their workflows, reduce boilerplate code, and establish a consistent approach to handling results across projects.
+public static class Users
+{
+    public static Result<string> Find(int id) =>
+        id == 1 ? Result<string>.Success("Sam") : Result<string>.NotFound();
+}
+```
 
-By leveraging this solution, developers can simplify their workflows, 
-reduce boilerplate code, and establish a consistent approach to handling results across projects.
+In a Minimal API, return an `IResult`.
 
-## Features
-* **Generic Result Handling:** Return results for any type, enabling flexibility and versatility in application workflows.
-* **Simple Success/Error Results:** Simplify scenarios where only success or error outcomes are needed.
-* **FluentValidation Support:** Integrate seamlessly with FluentValidation to handle validation results effectively.
-* **Extensibility:** Built as a flexible framework, it allows developers to design and implement their own variations of the result pattern to suit their needs.
-* **Rich Error Representation:** Utilise `ProblemDetails` and `ValidationProblemDetails` for structured error information (RFC 9457).
-* **Map results to HTTP responses** in ASP.NET Core applications.
-* **Aggregate** multiple results into a single object for comprehensive outcome representation.
+```csharp
+app.MapGet("/users/{id:int}", (int id) => Users.Find(id).ToResult());
+```
 
-## Getting Started
-1. **Install the Package:**
+In a controller, return an `IActionResult`.
 
-   Add the NuGet package to your project:
-    ```
-   dotnet add package Ghanavats.ResultPattern
-    ```
+```csharp
+[HttpGet("users/{id:int}")]
+public IActionResult Get(int id) => Users.Find(id).ToActionResult(this);
+```
 
-2. **Define Your Results:**
-   Use the Result classes to define your success, error, invalid or not-found outcomes consistently across your application.
+Both endpoints return the same JSON envelope on success and problem details on failure.
+The [package guide](src/Ghanavats.ResultPattern/docs/README.md) includes a complete example,
+status codes, validation, problem type overrides, and aggregation.
 
-3. **Integrate Validation:**
-   Leverage the FluentValidation ValidationResult class to handle validation failures gracefully and with clarity.
+## Working on the library
 
-## Ongoing Development
-**Ghanavats.ResultPattern** is an actively maintained and evolving library. 
-We are committed to improving its capabilities and adding features to enhance its value for developers. 
-Feedback and suggestions from the community are always welcome as we strive 
-to make this library even more robust and versatile.
+Run the tests from the repository root with the .NET 10 SDK.
 
-## Contributing
-We welcome contributions to improve Ghanavats.ResultPattern! 
-If you have ideas for new features or enhancements, feel free to submit an issue or a pull request.
-
-Learn about what Ghanavats Result Pattern offers and how to use its current features:
-
-[Ghanavats Result Pattern Documentation](./src/Ghanavats.ResultPattern/docs/README.md)
+```sh
+dotnet test Ghanavats.ResultPattern.sln --configuration Release
+```
