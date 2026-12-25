@@ -6,7 +6,7 @@
             Common result statuses, Error/NotFound/Invalid, and Success are handled and encapsulated in this package.
         </Description>
 
-        <Company>Ghanavas - https://ghanavats.co.uk</Company>
+        <Company>Ghanavas Tech - https://ghanavats.tech</Company>
         <PackageId>Ghanavats.ResultPattern</PackageId>
         <Title>Ghanavats.ResultPattern</Title>
         <PackageTags>result-pattern</PackageTags>
