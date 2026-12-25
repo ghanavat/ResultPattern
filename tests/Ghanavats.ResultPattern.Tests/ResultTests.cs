@@ -52,10 +52,9 @@ public class ResultTests
     public void Implicit_conversion_round_trips_the_payload()
     {
         Result<string> result = "Sam";
-        string payload = result;
 
         result.IsSuccess().ShouldBeTrue();
-        payload.ShouldBe("Sam");
+        result.Data.ShouldBe("Sam");
     }
 
     [Fact]

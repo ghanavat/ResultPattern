@@ -1,4 +1,4 @@
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 using FluentValidation.Results;
 using Ghanavats.ResultPattern.Enums;
 using Ghanavats.ResultPattern.Extensions;
@@ -40,7 +40,9 @@ public class Result<T>
     internal Result(ResultStatus status) => Status = status;
 
     /// <summary>Creates a successful result with the default payload.</summary>
-    protected Result() { }
+    protected Result()
+    {
+    }
 
     internal Result(T data, string successMessage) : this(data) => SuccessMessage = successMessage;
 
@@ -66,10 +68,7 @@ public class Result<T>
         new(ResultStatus.Invalid) { ValidationErrorsByField = validationErrors.CopyValidationErrors().AsReadOnly() };
 
     /// <summary>Wraps a payload in a successful result.</summary>
-    public static implicit operator Result<T>(T data) => new(data);
-
-    /// <summary>Reads the payload without checking the status. Failures return the default value of T.</summary>
-    public static implicit operator T(Result<T> result) => result.Data;
+    public static implicit operator Result<T>(T data) => Success(data);
 
     /// <summary>Preserves the outcome and messages of a non-generic result with the default payload.</summary>
     public static implicit operator Result<T>(Result result) => new(result.Status)
