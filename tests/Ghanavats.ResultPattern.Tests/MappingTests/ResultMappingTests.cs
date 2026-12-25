@@ -26,7 +26,7 @@ public class ResultMappingTests
         //assert
         actual.ShouldNotBeNull();
         
-        var objectResult = actual as Ok<Result>;
+        var objectResult = actual as Ok<Result<Result>>;
         objectResult.ShouldNotBeNull();
         objectResult.Value.ShouldBeOfType<Result>();
         objectResult.Value.Data.ShouldBeNull();
@@ -45,7 +45,7 @@ public class ResultMappingTests
         //assert
         actual.ShouldNotBeNull();
         
-        var objectResult = actual as Ok<Result>;
+        var objectResult = actual as Ok<Result<Result>>;
         objectResult.ShouldNotBeNull();
         objectResult.Value.ShouldBeOfType<Result>();
         objectResult.Value.Data.ShouldBeNull();
