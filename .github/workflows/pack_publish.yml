@@ -9,6 +9,12 @@ on:
 jobs:
   pack:
     runs-on: ubuntu-latest
+  build:
+    permissions:
+      id-token: write  # enable GitHub OIDC token issuance for this job
+      contents: read
+    runs-on: ubuntu-latest
+    environment: release
 
     steps:
       - name: NuGet login (OIDC → temp API key)
