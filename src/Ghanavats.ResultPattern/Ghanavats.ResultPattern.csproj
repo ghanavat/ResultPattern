@@ -10,6 +10,7 @@
         <PackageTags>result-pattern</PackageTags>
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/ghanavat/ResultPattern</RepositoryUrl>
+        <PackageIcon>icon.png</PackageIcon>
         <Version>2.2.0</Version>
         
         <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -18,8 +19,9 @@
 
     <ItemGroup>
         <PackageReference Include="FluentValidation"/>
-        
+
         <None Include="docs\README.md" Pack="True" PackagePath=""/>
+        <None Include="..\..\images\icon.png" Pack="True" PackagePath=""/>
         <None Include="LICENSE" Pack="True" PackagePath=""/>
         <None Remove="licenses\LICENSE"/>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -27,5 +29,9 @@
 
     <ItemGroup>
       <Compile Remove="Contracts\IResultOutcome.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Folder Include="images\" />
     </ItemGroup>
 </Project>
