@@ -1,5 +1,7 @@
 [![.NET CI pipeline](https://github.com/ghanavat/ResultPattern/actions/workflows/continues_integration.yml/badge.svg)](https://github.com/ghanavat/ResultPattern/actions/workflows/continues_integration.yml)
 
+[![Publish to NuGet Org](https://github.com/ghanavat/ResultPattern/actions/workflows/pack_publish.yml/badge.svg)](https://github.com/ghanavat/ResultPattern/actions/workflows/pack_publish.yml)
+
 # Ghanavats.ResultPattern
 
 Return a typed value, a validation failure, a missing resource, or an operational error from a .NET service.
