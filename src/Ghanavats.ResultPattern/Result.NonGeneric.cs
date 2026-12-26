@@ -9,7 +9,7 @@ namespace Ghanavats.ResultPattern;
 public class Result : Result<Result>
 {
     private Result() { }
-
+    
     private Result(ResultStatus status) : base(status) { }
 
     /// <summary>Returns a successful result without a payload.</summary>

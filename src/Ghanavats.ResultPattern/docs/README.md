@@ -106,24 +106,45 @@ Import `Ghanavats.ResultPattern.Enums` to supply an `ErrorKind`.
 | `DependencyFailure` | 502 |
 | `Timeout` | 504 |
 
+## Reading data with TryGetData
+
+Starting in 2.2.0, `TryGetData` on `Result<T>` returns `true` only when
+the operation succeeded and supplied a non-null value. Inside the `if` block,
+the compiler knows that `user` is non-null.
+
+```csharp
+var result = Users.Find(1);
+if (result.TryGetData(out var user))
+{
+    Console.WriteLine(user.Name);
+}
+```
+
+When `TryGetData` returns `false`, it sets the output to `default(T)`. This can
+happen on failure or on success without a payload. Use `IsSuccess()` to check
+whether the operation succeeded.
+
+| Result | `IsSuccess()` | `TryGetData(out var data)` | `data` |
+| --- | --- | --- | --- |
+| `Result<int>.Success(0)` | `true` | `true` | `0` |
+| `Result<int> result = Result.Success();` | `true` | `false` | `0` |
+| `Result<string?>.Success(null)` | `true` | `false` | `null` |
+| `Result<int>.NotFound()` | `false` | `false` | `0` |
+
+The first two rows both produce `0`. Only the first returns `true` from
+`TryGetData` because the service supplied that zero. Explicit values such as
+`false`, `string.Empty`, and `Guid.Empty` also count as data.
+
 ## Working with results before HTTP mapping
 
 Import `Ghanavats.ResultPattern.Helpers` for `IsSuccess()`, `IsError()`, `IsInvalid()`,
 and `IsNotFound()`. Inspect `Kind` and `ErrorMessages` for operational errors and
 `ValidationErrorsByField` for validation failures.
 
-```csharp
-var result = Users.Find(1);
-if (result.IsSuccess())
-{
-    Console.WriteLine(result.Data.Name);
-}
-```
-
 A value of type `T` implicitly converts to a successful `Result<T>`. Converting a
 non-generic `Result` to `Result<T>` preserves status and messages and leaves
 `Data` at `default(T)`. The implicit conversion back to `T` reads `Data` without
-checking the status. Check the outcome before using the payload.
+checking the status or whether a value was supplied.
 
 For asynchronous services, await the service call and map the resulting value.
 The mapping runs synchronously. `ToResultAsync()` and `ToActionResultAsync(this)`

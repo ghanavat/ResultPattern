@@ -10,7 +10,7 @@
         <PackageTags>result-pattern</PackageTags>
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/ghanavat/ResultPattern</RepositoryUrl>
-        <Version>2.1.0</Version>
+        <Version>2.2.0</Version>
         
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>
@@ -23,5 +23,9 @@
         <None Include="LICENSE" Pack="True" PackagePath=""/>
         <None Remove="licenses\LICENSE"/>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Compile Remove="Contracts\IResultOutcome.cs" />
     </ItemGroup>
 </Project>

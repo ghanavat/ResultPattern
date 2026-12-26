@@ -1,18 +1,31 @@
-﻿using System.Text.Json.Serialization;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using FluentValidation.Results;
 using Ghanavats.ResultPattern.Enums;
 using Ghanavats.ResultPattern.Extensions;
+using Ghanavats.ResultPattern.Helpers;
 
 namespace Ghanavats.ResultPattern;
 
 /// <summary>The outcome of an operation that can return a value of type <typeparamref name="T"/>.</summary>
 public class Result<T>
 {
+    private readonly T _data = default!;
+    private readonly bool _hasData;
+
     /// <summary>
     /// The success payload. Failures and conversions from a non-generic result have the default value of T.
     /// </summary>
     [JsonInclude]
-    public T Data { get; init; } = default!;
+    public T Data
+    {
+        get => _data;
+        init
+        {
+            _data = value;
+            _hasData = value is not null;
+        }
+    }
 
     /// <summary>The outcome used by the status helpers and HTTP mappers.</summary>
     [JsonIgnore]
@@ -35,7 +48,10 @@ public class Result<T>
     public IReadOnlyList<string> ErrorMessages { get; internal init; } = [];
 
     /// <summary>Creates a successful result with a payload.</summary>
-    public Result(T data) => Data = data;
+    public Result(T data)
+    {
+        Data = data;
+    }
 
     internal Result(ResultStatus status) => Status = status;
 
@@ -44,7 +60,10 @@ public class Result<T>
     {
     }
 
-    internal Result(T data, string successMessage) : this(data) => SuccessMessage = successMessage;
+    internal Result(T data, string successMessage) : this(data)
+    {
+        SuccessMessage = successMessage;
+    }
 
     /// <summary>Returns a successful result with a payload.</summary>
     public static Result<T> Success(T data) => new(data);
@@ -67,8 +86,32 @@ public class Result<T>
     public static Result<T> Invalid(IDictionary<string, string[]> validationErrors) =>
         new(ResultStatus.Invalid) { ValidationErrorsByField = validationErrors.CopyValidationErrors().AsReadOnly() };
 
+    /// <summary>Attempts to retrieve the result data when the result is successful and contains data.</summary>
+    /// <remarks>
+    /// A successful operation may have no available data.
+    /// A return value of false does not necessarily indicate
+    /// that the operation failed.
+    /// </remarks>
+    /// <param name="data">When this method returns true, contains the result data; otherwise, contains the default value for the data type.</param>
+    /// <returns>true if the result is successful and contains data; otherwise, false.</returns>
+    public bool TryGetData([NotNullWhen(true)] out T? data)
+    {
+        if (!this.IsSuccess() || !_hasData)
+        {
+            data = default;
+            return false;
+        }
+        
+        data = Data;
+
+        return data is not null;
+    }
+
     /// <summary>Wraps a payload in a successful result.</summary>
     public static implicit operator Result<T>(T data) => Success(data);
+
+    /// <summary>Reads the payload without checking the status. Failures return the default value of T.</summary>
+    public static implicit operator T(Result<T> result) => result.Data;
 
     /// <summary>Preserves the outcome and messages of a non-generic result with the default payload.</summary>
     public static implicit operator Result<T>(Result result) => new(result.Status)

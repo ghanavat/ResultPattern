@@ -52,9 +52,10 @@ public class ResultTests
     public void Implicit_conversion_round_trips_the_payload()
     {
         Result<string> result = "Sam";
+        string payload = result;
 
         result.IsSuccess().ShouldBeTrue();
-        result.Data.ShouldBe("Sam");
+        payload.ShouldBe("Sam");
     }
 
     [Fact]
@@ -111,7 +112,7 @@ public class ResultTests
             result.ErrorMessages.ShouldBeEmpty();
             result.Data.ShouldBeNull();
             var fields = result.ValidationErrorsByField.ShouldNotBeNull();
-            fields["Email"].ShouldBe(new[] { "Required", "Invalid format" });
+            fields["Email"].ShouldBe(["Required", "Invalid format"]);
             fields["Name"].Single().ShouldBe("Too long");
         }
     }
@@ -134,5 +135,205 @@ public class ResultTests
             value.IsInvalid().ShouldBeTrue();
             value.ValidationErrorsByField.ShouldNotBeNull()["Name"].Single().ShouldBe("Required");
         }
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnTrue_WhenSuccessfulDataIsZero()
+    {
+        // Arrange
+        var result = Result<int>.Success(0);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeTrue();
+        data.ShouldBe(0);
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnFalse_WhenSuccessfulDataIsNull()
+    {
+        // Arrange
+        Result<string> result = Result.Success();
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeFalse();
+        data.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnTrue_WhenSuccessfulDataIsStringEmpty()
+    {
+        // Arrange
+        var result = Result<string>.Success(string.Empty);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeTrue();
+        data.ShouldBe(string.Empty);
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnTrue_WhenSuccessfulDataIsBooleanFalse()
+    {
+        // Arrange
+        var result = Result<bool>.Success(false);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeTrue();
+        data.ShouldBe(false);
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnTrue_WhenSuccessfulDataIsEmptyGuid()
+    {
+        // Arrange
+        var result = Result<Guid>.Success(Guid.Empty);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeTrue();
+        data.ShouldBe(Guid.Empty);
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnFalse_WhenSuccessHasNoPayload()
+    {
+        // Arrange
+        Result<int> result = Result.Success();
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeFalse();
+        data.ShouldBe(0);
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnFalse_WhenResultIsNotFound()
+    {
+        // Arrange
+        var result = Result<int>.NotFound();
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeFalse();
+        data.ShouldBe(0);
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnFalse_WhenResultIsError()
+    {
+        // Arrange
+        var result = Result<string>.Error("Error");
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeFalse();
+        data.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnFalse_WhenResultIsInvalid()
+    {
+        // Arrange
+        var errors = new Dictionary<string, string[]>
+        {
+            {
+                "errorKey", ["error1"]
+            }
+        };
+        var result = Result<int>.Invalid(errors);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeFalse();
+        data.ShouldBe(0);
+    }
+    
+    [Theory]
+    [InlineData(null, "SomeNonNullData", true)]
+    [InlineData("InitialData", null, false)]
+    [InlineData("InitialData", "UpdatedData", true)]
+    [InlineData(null, null, false)]
+    public void TryGetData_ShouldReflectTheFinalAssignedValue(string? expectedInitialData, 
+        string? expectedData, 
+        bool expectedHasData)
+    {
+        // Arrange
+        var result = new Result<string?>(expectedInitialData)
+        {
+            Data = expectedData
+        };
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBe(expectedHasData);
+        data.ShouldBe(expectedData);
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnFalse_WhenSuccessResultHasNullDataForANonNullableType()
+    {
+        // Arrange
+        var result = Result<string>.Success(null!);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeFalse();
+        data.ShouldBeNull();
+    }
+
+    [Fact]
+    public void TryGetData_ShouldReturnFalse_WhenSuccessResultHasNullDataForANullableType()
+    {
+        // Arrange
+        var result = Result<string?>.Success(null);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBeFalse();
+        data.ShouldBeNull();
+    }
+    
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(41, true)]
+    [InlineData(null, false)]
+    public void TryGetData_ShouldReturnCorrectBoolean_WhenSuccessResultWithANullableValueTypeHasData(int? expectedData, bool expectedHasData)
+    {
+        // Arrange
+        var result = Result<int?>.Success(expectedData);
+
+        // Act
+        var hasData = result.TryGetData(out var data);
+
+        // Assert
+        hasData.ShouldBe(expectedHasData);
+        data.ShouldBe(expectedData);
     }
 }
