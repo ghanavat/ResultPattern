@@ -268,14 +268,14 @@ public class ResultTests
         hasData.ShouldBeFalse();
         data.ShouldBe(0);
     }
-    
+
     [Theory]
     [InlineData(null, "SomeNonNullData", true)]
     [InlineData("InitialData", null, false)]
     [InlineData("InitialData", "UpdatedData", true)]
     [InlineData(null, null, false)]
-    public void TryGetData_ShouldReflectTheFinalAssignedValue(string? expectedInitialData, 
-        string? expectedData, 
+    public void TryGetData_ShouldReflectTheFinalAssignedValue(string? expectedInitialData,
+        string? expectedData,
         bool expectedHasData)
     {
         // Arrange
@@ -319,7 +319,7 @@ public class ResultTests
         hasData.ShouldBeFalse();
         data.ShouldBeNull();
     }
-    
+
     [Theory]
     [InlineData(0, true)]
     [InlineData(41, true)]

@@ -101,10 +101,44 @@ public class Result<T>
             data = default;
             return false;
         }
-        
+
         data = Data;
 
         return data is not null;
+    }
+
+    /// <summary>Executes the delegate that corresponds to the current result status and returns its value.</summary>
+    /// <typeparam name="TResult">The type of value returned by the selected delegate.</typeparam>
+    /// <param name="onSuccess">The delegate to execute when the result status is successful.</param>
+    /// <param name="onError">The delegate to execute when the result status is error.</param>
+    /// <param name="onInvalid">The delegate to execute when the result status is invalid.</param>
+    /// <param name="onNotFound">The delegate to execute when the result status is not found.</param>
+    /// <returns>The value returned by the delegate associated with the current result status.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when any delegate parameter is null.</exception>
+    /// <exception cref="InvalidOperationException">Thrown when the current result status is not recognised.</exception>
+    public TResult Match<TResult>(Func<Result<T>, TResult> onSuccess,
+        Func<Result<T>, TResult> onError,
+        Func<Result<T>, TResult> onInvalid,
+        Func<Result<T>, TResult> onNotFound)
+    {
+        ArgumentNullException.ThrowIfNull(onSuccess);
+        ArgumentNullException.ThrowIfNull(onError);
+        ArgumentNullException.ThrowIfNull(onInvalid);
+        ArgumentNullException.ThrowIfNull(onNotFound);
+
+        switch (Status)
+        {
+            case ResultStatus.Ok:
+                return onSuccess(this);
+            case ResultStatus.Error:
+                return onError(this);
+            case ResultStatus.Invalid:
+                return onInvalid(this);
+            case ResultStatus.NotFound:
+                return onNotFound(this);
+            default:
+                throw new InvalidOperationException();
+        }
     }
 
     /// <summary>Wraps a payload in a successful result.</summary>
