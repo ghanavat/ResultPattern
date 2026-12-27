@@ -57,6 +57,27 @@ A successful operation can return no data, so `TryGetData` can return `false` ev
 when `IsSuccess()` returns `true`. See how to
 [distinguish a returned zero from a missing value](src/Ghanavats.ResultPattern/docs/README.md#reading-data-with-trygetdata).
 
+## Handling outcomes with Match
+
+Starting in 2.3.0, use `Match` to choose what to return for each outcome.
+For example, a console app can turn the same user lookup into a message.
+
+```csharp
+var message = Users.Find(1).Match(
+    onSuccess: result => result.TryGetData(out var name)
+        ? $"Hello, {name}!"
+        : "Welcome!",
+    onError: _ => "Could not look up the user.",
+    onInvalid: _ => "Check the user ID.",
+    onNotFound: _ => "User not found.");
+
+Console.WriteLine(message); // Hello, Sam!
+```
+
+`Match` calls exactly one handler based on the result status. A success without
+data still calls `onSuccess`. Inside that handler, `TryGetData` tells you whether
+you can use the name. See [how Match and TryGetData work together](src/Ghanavats.ResultPattern/docs/README.md#handling-outcomes-with-match).
+
 ## Working on the library
 
 Run the tests from the repository root with the .NET 10 SDK.

@@ -135,6 +135,43 @@ The first two rows both produce `0`. Only the first returns `true` from
 `TryGetData` because the service supplied that zero. Explicit values such as
 `false`, `string.Empty`, and `Guid.Empty` also count as data.
 
+## Handling outcomes with Match
+
+Starting in 2.3.0, `Result` and `Result<T>` offer `Match<TResult>`. Supply a handler
+for each outcome. `Match` passes the original result to the handler selected by
+`Status` and returns the value that handler produces.
+
+For example, a user import can succeed with a count of zero or finish without
+reporting a count. Both outcomes call `onSuccess`. Use `TryGetData` inside that
+handler to decide whether to include the count in the message.
+
+```csharp
+static string DescribeImport(Result<int> result) =>
+    result.Match(
+        onSuccess: success => success.TryGetData(out var count)
+            ? $"Imported {count} users."
+            : "Import completed.",
+        onError: _ => "Import failed.",
+        onInvalid: _ => "Check the rows in the import file.",
+        onNotFound: _ => "Import file not found.");
+
+Console.WriteLine(DescribeImport(Result<int>.Success(0))); // Imported 0 users.
+Console.WriteLine(DescribeImport(Result.Success()));       // Import completed.
+Console.WriteLine(DescribeImport(Result<int>.NotFound())); // Import file not found.
+```
+
+In the second call, `Result.Success()` converts implicitly to `Result<int>`
+without supplying a count. The status stays `Ok`, so `onSuccess` runs and
+`TryGetData` returns `false`.
+
+The compiler infers `TResult` as `string` from the handlers' return values.
+Each handler can inspect the full result, including `Kind` for errors and
+`ValidationErrorsByField` for validation failures.
+
+All four handlers are required. If any handler is null, `Match` throws
+`ArgumentNullException` before invoking any of them. Otherwise, it calls exactly
+one handler. If that handler throws, the original exception propagates to the caller.
+
 ## Working with results before HTTP mapping
 
 Import `Ghanavats.ResultPattern.Helpers` for `IsSuccess()`, `IsError()`, `IsInvalid()`,
