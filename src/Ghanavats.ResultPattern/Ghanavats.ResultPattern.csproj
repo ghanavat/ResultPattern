@@ -7,7 +7,11 @@
         <Company>Ghanavas Tech - https://ghanavats.tech</Company>
         <PackageId>Ghanavats.ResultPattern</PackageId>
         <Title>Ghanavats.ResultPattern</Title>
-        <PackageTags>result-pattern</PackageTags>
+        <PackageTags>
+            result result-pattern aspnetcore minimal-api
+            webapi mvc problem-details rfc9457
+            fluentvalidation error-handling
+        </PackageTags>
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/ghanavat/ResultPattern</RepositoryUrl>
         <PackageIcon>icon.png</PackageIcon>
