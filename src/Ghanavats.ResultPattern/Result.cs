@@ -141,6 +141,25 @@ public class Result<T>
         }
     }
 
+    /// <summary>Transforms the contained data to a new result type when data is available,
+    /// preserving the existing outcome otherwise.</summary>
+    /// <typeparam name="TResult">The type of the transformed data.</typeparam>
+    /// <param name="transformer">The function used to transform the contained data.</param>
+    /// <returns>A new result containing the transformed data when data is available; otherwise, a result with the original status and details preserved.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="transformer"/> is null.</exception>
+    public Result<TResult> Map<TResult>(Func<T, TResult> transformer)
+    {
+        ArgumentNullException.ThrowIfNull(transformer);
+
+        if (!TryGetData(out var data))
+        {
+            return PreserveOutcome<TResult>(this);
+        }
+
+        var result = transformer(data);
+        return Result<TResult>.Success(result, SuccessMessage);
+    }
+
     /// <summary>Wraps a payload in a successful result.</summary>
     public static implicit operator Result<T>(T data) => Success(data);
 
@@ -148,11 +167,19 @@ public class Result<T>
     public static implicit operator T(Result<T> result) => result.Data;
 
     /// <summary>Preserves the outcome and messages of a non-generic result with the default payload.</summary>
-    public static implicit operator Result<T>(Result result) => new(result.Status)
+    public static implicit operator Result<T>(Result result)
     {
-        ErrorMessages = result.ErrorMessages,
-        SuccessMessage = result.SuccessMessage,
-        Kind = result.Kind,
-        ValidationErrorsByField = result.ValidationErrorsByField
-    };
+        return Result<Result>.PreserveOutcome<T>(result);
+    }
+
+    private static Result<TResult> PreserveOutcome<TResult>(Result<T> result)
+    {
+        return new Result<TResult>(result.Status)
+        {
+            ErrorMessages = result.ErrorMessages,
+            SuccessMessage = result.SuccessMessage,
+            Kind = result.Kind,
+            ValidationErrorsByField = result.ValidationErrorsByField
+        };
+    }
 }

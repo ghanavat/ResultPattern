@@ -172,6 +172,57 @@ All four handlers are required. If any handler is null, `Match` throws
 `ArgumentNullException` before invoking any of them. Otherwise, it calls exactly
 one handler. If that handler throws, the original exception propagates to the caller.
 
+## Transforming data with Map
+
+Starting in 2.4.0, use `Map<TResult>` to turn a `Result<T>` into a new
+`Result<TResult>`. Your function receives the data and returns the new value.
+`Map` wraps that value in a successful result and keeps the original success message.
+
+```csharp
+static Result<string> FindName(int id) =>
+    Users.Find(id).Map(user => user.Name);
+```
+
+With the lookup above, `FindName(1)` returns `"Sam"` as its data and keeps the
+message `"User found."`. You can pass the result directly to `ToResult()` or
+`ToActionResult(this)`. ID `0` still produces HTTP 400 with the original field
+errors, and ID `2` still produces HTTP 404.
+
+`Map` uses `TryGetData` to decide whether to call your function. It skips the
+function for a success without data and for every failure. The new result keeps
+the original status, messages, error kind and field validation errors.
+
+### Chaining transformations
+
+Suppose an import succeeds with an empty list of names. You can report how many
+users were imported, but there is no first user to greet.
+
+```csharp
+var imported = Result<string[]>.Success([], "Import completed.");
+
+var summary = imported
+    .Map(names => names.Length)
+    .Map(count => $"Imported {count} users.");
+
+var greeting = imported
+    .Map(names => names.FirstOrDefault())
+    .Map(name => $"Welcome, {name}!");
+
+Console.WriteLine(summary.TryGetData(out var text)); // True
+Console.WriteLine(text);                             // Imported 0 users.
+Console.WriteLine(greeting.TryGetData(out _));       // False
+Console.WriteLine(greeting.SuccessMessage);          // Import completed.
+```
+
+In the first chain, `names.Length` returns `0`. That counts as data, so the next function runs.
+In the second chain, `FirstOrDefault()` returns `null`. The result stays successful
+without data, so the next `Map` skips the greeting. Calling `Match` on either
+result would select `onSuccess`.
+
+Passing a null function to `Map` throws `ArgumentNullException` even when the
+result has no data. If your function throws, the original exception propagates
+to the caller.
+
 ## Working with results before HTTP mapping
 
 Import `Ghanavats.ResultPattern.Helpers` for `IsSuccess()`, `IsError()`, `IsInvalid()`,
@@ -183,12 +234,13 @@ non-generic `Result` to `Result<T>` preserves status and messages and leaves
 `Data` at `default(T)`. The implicit conversion back to `T` reads `Data` without
 checking the status or whether a value was supplied.
 
-For asynchronous services, await the service call and map the resulting value.
-The mapping runs synchronously. `ToResultAsync()` and `ToActionResultAsync(this)`
-also provide completed `ValueTask` wrappers.
+For asynchronous services, await the service call before using `Map` or converting
+the result to HTTP. Both operations run synchronously. `ToResultAsync()` and
+`ToActionResultAsync(this)` also provide completed `ValueTask` wrappers.
 
-Map inside the request handler. A mapped failure holds request-specific data
-such as the path and trace ID, so avoid caching the HTTP response object across requests.
+Convert the result to HTTP inside the request handler. A mapped failure holds
+request-specific data such as the path and trace ID, so avoid caching the HTTP
+response object across requests.
 
 ## Validation
 

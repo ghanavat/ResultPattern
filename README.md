@@ -78,6 +78,26 @@ Console.WriteLine(message); // Hello, Sam!
 data still calls `onSuccess`. Inside that handler, `TryGetData` tells you whether
 you can use the name. See [how Match and TryGetData work together](src/Ghanavats.ResultPattern/docs/README.md#handling-outcomes-with-match).
 
+## Transforming data with Map
+
+Starting in 2.4.0, use `Map` to transform a value while keeping the result's
+status and messages. For example, an endpoint can turn a name into a greeting
+without handling lookup failures itself.
+
+```csharp
+app.MapGet("/users/{id:int}/greeting", (int id) =>
+    Users.Find(id)
+        .Map(name => $"Hello, {name}!")
+        .ToResult());
+```
+
+For ID `1`, the response contains `"Hello, Sam!"` in `data`. For ID `2`, the
+lookup returns `NotFound`, so `Map` skips the greeting and `ToResult()` returns HTTP 404.
+
+`Map` calls your function only when `TryGetData` returns `true`. When a success
+has no data, `Match` calls `onSuccess` and `Map` skips the transformation.
+See [how Map handles zero and null in a chain](src/Ghanavats.ResultPattern/docs/README.md#transforming-data-with-map).
+
 ## Working on the library
 
 Run the tests from the repository root with the .NET 10 SDK.
