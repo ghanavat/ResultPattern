@@ -8,6 +8,10 @@ body:
       value: |
         Thank you for taking the time to report a bug.
 
+        Please do not report security vulnerabilities through public issues.
+        See our [Security Policy](https://github.com/ghanavat/ResultPattern/blob/main/SECURITY.md)
+        for private reporting instructions.
+
         Please check existing issues before submitting a new report.
         A small example that reproduces the problem is particularly helpful.
 
