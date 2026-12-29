@@ -25,5 +25,5 @@ jobs:
       run: dotnet restore
     - name: Build
       run: dotnet build Ghanavats.ResultPattern.sln --configuration Release
-    - name: Test
-      run: dotnet test tests/Ghanavats.ResultPattern.Tests/Ghanavats.ResultPattern.Tests.csproj --framework net10.0
+    - name: Running Tests
+      run: dotnet test tests/Ghanavats.ResultPattern.Tests/Ghanavats.ResultPattern.Tests.csproj --no-build
