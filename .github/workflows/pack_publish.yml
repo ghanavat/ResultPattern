@@ -30,4 +30,4 @@ jobs:
       - name: Pack
         run: dotnet pack Ghanavats.ResultPattern.sln --configuration Release --no-build --no-restore --output .
       - name: Push to NuGet Org
-        run: dotnet nuget push "*.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
+        run: dotnet nuget push "Ghanavats.ResultPattern.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
