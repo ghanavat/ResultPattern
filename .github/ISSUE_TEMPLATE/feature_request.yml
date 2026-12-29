@@ -1,0 +1,80 @@
+name: Feature request
+description: Suggest an improvement based on a problem or use case.
+labels: ["proposal"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve Ghanavats.ResultPattern.
+
+        I am particularly interested in understanding the problems
+        developers encounter when using the library in real applications.
+
+        You don't need to have a complete solution in mind.
+        Describing the problem is a great starting point.
+
+        Please check existing issues before submitting a new proposal.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: |
+        Describe your use case and explain where the current
+        implementation falls short.
+      placeholder: |
+        When building an API that...
+        I currently have difficulty with...
+    validations:
+      required: true
+
+  - type: textarea
+    id: desired-behaviour
+    attributes:
+      label: What would you like to achieve?
+      description: |
+        Describe the behaviour you would like the library to support
+        and how it would improve your development experience.
+    validations:
+      required: true
+
+  - type: textarea
+    id: current-workaround
+    attributes:
+      label: How are you handling this today?
+      description: |
+        If you have an existing workaround, please describe it.
+        Code examples are particularly useful.
+
+  - type: textarea
+    id: proposed-usage
+    attributes:
+      label: How would you like to use this feature?
+      description: |
+        If you have an API design in mind, show how you would
+        expect to use it as a consumer of the library.
+
+        A short C# example is welcome.
+
+  - type: textarea
+    id: considerations
+    attributes:
+      label: Additional considerations
+      description: |
+        Where relevant, consider the following questions.
+
+        - How should this behave when a successful result has no data?
+        - Should this work with both Minimal APIs and controllers?
+        - Could this affect existing consumers?
+
+        Feel free to include any other information that might
+        help the discussion.
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Would you like to contribute?
+      options:
+        - label: I would be interested in implementing this feature once the proposed behaviour has been agreed.
+          required: false

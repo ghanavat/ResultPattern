@@ -1,0 +1,87 @@
+name: Bug report
+description: Report unexpected behaviour in Ghanavats.ResultPattern.
+labels: ["bug"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report a bug.
+
+        Please check existing issues before submitting a new report.
+        A small example that reproduces the problem is particularly helpful.
+
+        Please remove any sensitive information from your examples,
+        logs and HTTP responses.
+
+  - type: input
+    id: package-version
+    attributes:
+      label: Package version
+      description: Which version of Ghanavats.ResultPattern are you using?
+      placeholder: "2.4.0"
+    validations:
+      required: true
+
+  - type: input
+    id: dotnet-version
+    attributes:
+      label: .NET version
+      description: Which version of .NET are you targeting?
+      placeholder: ".NET 10"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where did you encounter the problem?
+      options:
+        - Minimal API
+        - Controller-based API
+        - Both Minimal APIs and controllers
+        - Working directly with Result or Result<T>
+        - Other or unsure
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the unexpected behaviour you encountered.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: |
+        Provide the smallest example that reproduces the problem.
+
+        Where relevant, include how the result was created,
+        transformed or mapped to an HTTP response.
+      placeholder: |
+        1. Create a result...
+        2. Call...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-behaviour
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen?
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional information
+      description: |
+        Include any relevant exception messages, HTTP responses,
+        stack traces or other information that might help
+        investigate the problem.
