@@ -13,6 +13,8 @@ jobs:
       contents: read
     runs-on: ubuntu-latest
     environment: release
+    env:
+      RELEASE_VERSION: ${{ github.event.release.tag_name }}
 
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +28,27 @@ jobs:
         run: dotnet test Ghanavats.ResultPattern.sln --configuration Release --no-build
       - name: Pack
         run: dotnet pack Ghanavats.ResultPattern.sln --configuration Release --no-build --output .
+      - name: Validate NuSpec Version
+        shell: bash
+        run: |
+          nupkg_file=Ghanavats.ResultPattern.${RELEASE_VERSION}.nupkg
+          if [ ! -f "$nupkg_file" ]; then
+            echo "No .nupkg file found for tag name ${RELEASE_VERSION}. Aborting."
+            exit 1
+          fi
+          nuspec_version=$(unzip -p "$nupkg_file" Ghanavats.ResultPattern.nuspec |
+               grep -oP '(?<=<version>)[^<]+')
+          nuspec_package_id=$(unzip -p "$nupkg_file" Ghanavats.ResultPattern.nuspec |
+                 grep -oP '(?<=<id>)[^<]+')
+          if [[ "$RELEASE_VERSION" != "$nuspec_version"
+               || "$nuspec_package_id" != "Ghanavats.ResultPattern" ]]; then
+            echo "Tag name or package ID does not match NuSpec metadata. Expected version: ${RELEASE_VERSION}. Actual version: ${nuspec_version}. Expected package ID: Ghanavats.ResultPattern. Actual package ID: ${nuspec_package_id}. Aborting."
+            exit 1
+          fi
       - name: NuGet login (OIDC → temp API key)
         uses: NuGet/login@v1
         id: login
         with:
           user: ${{ secrets.NUGET_USER }}
       - name: Flying to NuGet Org
-        env:
-          RELEASE_VERSION: ${{ github.event.release.tag_name }}
         run: dotnet nuget push "Ghanavats.ResultPattern.${RELEASE_VERSION}.nupkg" --api-key ${{steps.login.outputs.NUGET_API_KEY}} --source https://api.nuget.org/v3/index.json
