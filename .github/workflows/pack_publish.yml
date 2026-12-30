@@ -5,16 +5,14 @@ name: Publish to NuGet Org
 on:
   release:
     types: [ published ]
+env:
+  RELEASE_VERSION: ${{ github.event.release.tag_name }}
 
 jobs:
   build:
     permissions:
-      id-token: write  # enable GitHub OIDC token issuance for this job
       contents: read
     runs-on: ubuntu-latest
-    environment: release
-    env:
-      RELEASE_VERSION: ${{ github.event.release.tag_name }}
 
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +43,26 @@ jobs:
             echo "Tag name or package ID does not match NuSpec metadata. Expected version: ${RELEASE_VERSION}. Actual version: ${nuspec_version}. Expected package ID: Ghanavats.ResultPattern. Actual package ID: ${nuspec_package_id}. Aborting."
             exit 1
           fi
+      - name: Archive production artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghanavats-resultpattern-prod-artifacts
+          path: |
+            ./Ghanavats.ResultPattern.${{ env.RELEASE_VERSION }}.nupkg
+          if-no-files-found: 'error'
+
+  publish:
+    needs: build
+    permissions:
+      id-token: write  # enable GitHub OIDC token issuance for this job
+    runs-on: ubuntu-latest
+    environment: release
+
+    steps:
+      - name: Download production artifact
+        uses: actions/download-artifact@v5
+        with:
+          name: ghanavats-resultpattern-prod-artifacts
       - name: NuGet login (OIDC → temp API key)
         uses: NuGet/login@v1
         id: login
