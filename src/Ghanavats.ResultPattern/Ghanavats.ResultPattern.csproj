@@ -23,9 +23,9 @@
 
     <ItemGroup>
         <PackageReference Include="FluentValidation"/>
+        <None Include="..\..\images\icon.png" Pack="True" PackagePath=""/>
 
         <None Include="docs\README.md" Pack="True" PackagePath=""/>
-        <None Include="..\..\images\icon.png" Pack="True" PackagePath=""/>
         <None Include="LICENSE" Pack="True" PackagePath=""/>
         <None Remove="licenses\LICENSE"/>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -33,9 +33,5 @@
 
     <ItemGroup>
       <Compile Remove="Contracts\IResultOutcome.cs" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="images\" />
     </ItemGroup>
 </Project>

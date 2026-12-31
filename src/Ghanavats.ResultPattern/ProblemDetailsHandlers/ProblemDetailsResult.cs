@@ -1,6 +1,9 @@
+using System.Runtime.CompilerServices;
 using Ghanavats.ResultPattern.Mapping;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+
+[assembly: InternalsVisibleTo("Ghanavats.ResultPattern.Tests")]
 
 namespace Ghanavats.ResultPattern.ProblemDetailsHandlers;
 
