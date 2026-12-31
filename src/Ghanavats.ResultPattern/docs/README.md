@@ -3,7 +3,8 @@
 Use `Result<T>` when a service returns a value and `Result` when it has no payload.
 Both support success, validation failures, missing resources, and operational errors.
 Map the result to HTTP in the endpoint with `ToResult()` for Minimal APIs or
-`ToActionResult(this)` for MVC controllers.
+`ToActionResult(this)` for MVC controllers. Both return 200 OK on success by
+default. Use `HttpSuccess` to [choose 201, 202 or 204](#choosing-a-success-response).
 
 ## Try both API styles
 
@@ -83,7 +84,7 @@ Try ID `2` for a 404, or ID `0` for a 400 with field errors. For example,
 
 ## Choosing a result
 
-| Factory | HTTP status | Response |
+| Factory | Default HTTP status | Response |
 | --- | --- | --- |
 | `Result<T>.Success(data, message)` | 200 | `data` and `successMessage`. The message defaults to an empty string. |
 | `Result.Success()` | 200 | `data` is null and `successMessage` is an empty string. |
@@ -105,6 +106,101 @@ Import `Ghanavats.ResultPattern.Enums` to supply an `ErrorKind`.
 | `RateLimited` | 429 |
 | `DependencyFailure` | 502 |
 | `Timeout` | 504 |
+
+## Choosing a success response
+
+Starting in 2.5.0, pass an `HttpSuccess` to `result.ToResult(success)` or
+`result.ToActionResult(this, success)`. Import `Ghanavats.ResultPattern` for
+`HttpSuccess` and `Ghanavats.ResultPattern.Mapping` for the mapping methods.
+
+| Factory | HTTP status | `location` argument | Response body |
+| --- | --- | --- | --- |
+| `HttpSuccess.Created(location)` | 201 Created | Required | Empty |
+| `HttpSuccess.CreatedWithData(location)` | 201 Created | Required | Success envelope when data is available |
+| `HttpSuccess.Accepted(location)` | 202 Accepted | Optional | Empty |
+| `HttpSuccess.AcceptedWithData(location)` | 202 Accepted | Optional | Success envelope when data is available |
+| `HttpSuccess.NoContent()` | 204 No Content | None | Empty |
+
+Supply a relative or absolute `Uri` for `location`. Both API styles write it
+to the `Location` header, escaping spaces as `%20`. To omit the header on a
+202, call `HttpSuccess.Accepted()` or `HttpSuccess.AcceptedWithData()`.
+
+### Returning 201 Created
+
+Suppose the service created user 41. The endpoint can return the new resource's
+location and let the client fetch it later.
+
+```csharp
+var result = Result<int>.Success(41, "User created.");
+var location = new Uri("/users/41", UriKind.Relative);
+return result.ToResult(HttpSuccess.Created(location));
+```
+
+The response has status 201, a `Location: /users/41` header and an empty body.
+Switch to `HttpSuccess.CreatedWithData(location)` to include the ID and message.
+
+```json
+{
+  "data": 41,
+  "successMessage": "User created."
+}
+```
+
+### Returning 202 Accepted in both API styles
+
+Suppose a service queues a user import and reports its initial progress as
+zero percent. These examples use a fixed result and a URL for checking progress.
+
+For a Minimal API, add this endpoint before `app.Run()` in the example above.
+
+```csharp
+app.MapPost("/minimal/users/imports", () =>
+{
+    var result = Result<int>.Success(0, "Import queued.");
+    var location = new Uri("/imports/42", UriKind.Relative);
+    return result.ToResult(HttpSuccess.AcceptedWithData(location));
+});
+```
+
+For a controller, add this action to `UsersController`.
+
+```csharp
+[HttpPost("imports")]
+public IActionResult StartImport()
+{
+    var result = Result<int>.Success(0, "Import queued.");
+    var location = new Uri("/imports/42", UriKind.Relative);
+    return result.ToActionResult(this, HttpSuccess.AcceptedWithData(location));
+}
+```
+
+Both endpoints return **202 Accepted** with `Location: /imports/42` and this body.
+
+```json
+{
+  "data": 0,
+  "successMessage": "Import queued."
+}
+```
+
+`CreatedWithData` and `AcceptedWithData` use [`TryGetData`](#reading-data-with-trygetdata)
+to decide whether to include the envelope. Explicit values such as `0`, `false`
+and `""` count as data.
+
+If the service returns `Result.Success()` or just a message, as in
+`Result<string?>.Success(null, "Import queued.")`, the body is empty.
+The status and any `Location` header stay the same.
+
+### Returning 204 No Content
+
+For a delete operation, use `result.ToResult(HttpSuccess.NoContent())` or
+`result.ToActionResult(this, HttpSuccess.NoContent())`. A successful response
+has no body, even if the service returned data.
+
+All five options apply only to successful results. For example, a delete that
+returns `Result.NotFound()` still produces a 404 with `ProblemDetails`.
+Validation failures still produce a 400 with `ValidationProblemDetails`.
+Failures omit the success location.
 
 ## Reading data with TryGetData
 
@@ -235,8 +331,10 @@ non-generic `Result` to `Result<T>` preserves status and messages and leaves
 checking the status or whether a value was supplied.
 
 For asynchronous services, await the service call before using `Map` or converting
-the result to HTTP. Both operations run synchronously. `ToResultAsync()` and
-`ToActionResultAsync(this)` also provide completed `ValueTask` wrappers.
+the result to HTTP. Both operations run synchronously. `ToResultAsync(success)`
+and `ToActionResultAsync(this, success)` accept the same `HttpSuccess` options
+and return completed `ValueTask` instances. Omit `success` to keep the default
+200 response on success.
 
 Convert the result to HTTP inside the request handler. A mapped failure holds
 request-specific data such as the path and trace ID, so avoid caching the HTTP
@@ -268,6 +366,15 @@ var response = result.ToResult(options =>
 The controller equivalent is
 `result.ToActionResult(this, options => options.WithType(uri))`.
 The override leaves the status, detail, validation errors, and original result unchanged.
+
+You can configure success and failure in the same call. For example, a
+controller action that changes an email address can return 204 on success
+and override the problem type for the email conflict above.
+
+```csharp
+return result.ToActionResult(this, HttpSuccess.NoContent(),
+    options => options.WithType("https://example.com/problems/email-in-use"));
+```
 
 ## Aggregation
 

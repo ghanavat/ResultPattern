@@ -15,7 +15,7 @@
         <RepositoryType>git</RepositoryType>
         <RepositoryUrl>https://github.com/ghanavat/ResultPattern</RepositoryUrl>
         <PackageIcon>icon.png</PackageIcon>
-        <Version>2.4.0</Version>
+        <Version>2.5.0</Version>
         
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseFile>LICENSE</PackageLicenseFile>

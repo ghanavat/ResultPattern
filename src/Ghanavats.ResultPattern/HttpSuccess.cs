@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace Ghanavats.ResultPattern.Mapping;
+namespace Ghanavats.ResultPattern;
 
 /// <summary>
 /// Represents an HTTP success result with a success status code and an optional resource location.

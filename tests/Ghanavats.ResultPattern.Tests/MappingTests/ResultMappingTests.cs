@@ -461,9 +461,9 @@ public class ResultMappingTests
         var actual = await result.ToResultAsync(HttpSuccess.NoContent(), options => options.WithType(customType));
 
         // Assert
-        var response = Assert.IsAssignableFrom<IStatusCodeHttpResult>(actual);
+        var response = Assert.IsType<IStatusCodeHttpResult>(actual, exactMatch: false);
         Assert.Equal(StatusCodes.Status404NotFound, response.StatusCode);
-        var problem = Assert.IsAssignableFrom<IValueHttpResult<ProblemDetails>>(actual).Value;
+        var problem = Assert.IsType<IValueHttpResult<ProblemDetails>>(actual, exactMatch: false).Value;
         Assert.NotNull(problem);
         Assert.Equal(response.StatusCode, problem.Status);
         Assert.Equal(customType, problem.Type);

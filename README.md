@@ -60,10 +60,8 @@ reported.TryGetData(out var count); // true
 unreported.TryGetData(out _);       // false
 ```
 
-Both operations succeeded. Only one supplied a value.
-
-The library preserves this distinction when accessing and transforming
-result data.
+Both operations succeeded. Only one supplied a value. You can use that
+distinction to [decide when a 201 or 202 includes a body](#choosing-a-success-response).
 
 ### 3. API consumers deserve predictable responses
 
@@ -157,7 +155,7 @@ for the application setup.
 The library provides default HTTP mappings for successful outcomes,
 validation failures, missing resources and operational errors.
 
-| Result | HTTP status | Response |
+| Result | Default HTTP status | Response |
 | --- | --- | --- |
 | `Success` | 200 OK | Success envelope |
 | `Invalid` | 400 Bad Request | ValidationProblemDetails |
@@ -214,6 +212,48 @@ with its own request path and trace identifier.
 
 The consistency of both mapping implementations is verified through
 [automated HTTP response tests](tests/Ghanavats.ResultPattern.Tests/MappingTests/HttpResponseTests.cs).
+
+### Choosing a success response
+
+Starting in 2.5.0, use `HttpSuccess` at the endpoint to choose **201 Created**,
+**202 Accepted** or **204 No Content**. Existing calls to `ToResult()` and
+`ToActionResult(this)` still return **200 OK** on success.
+
+Suppose a service returns the ID of a newly created user.
+
+```csharp
+using Ghanavats.ResultPattern;
+using Ghanavats.ResultPattern.Mapping;
+
+var result = Result<int>.Success(41, "User created.");
+var location = new Uri("/users/41", UriKind.Relative);
+var success = HttpSuccess.CreatedWithData(location);
+```
+
+| Endpoint | Return statement |
+| --- | --- |
+| Minimal API | `return result.ToResult(success);` |
+| Controller | `return result.ToActionResult(this, success);` |
+
+Both return **201 Created** with `Location: /users/41` and this JSON body.
+
+```json
+{
+  "data": 41,
+  "successMessage": "User created."
+}
+```
+
+Choose how much the client needs to receive.
+
+- `HttpSuccess.Created(location)` returns 201 with the same location and an
+  empty body, even when the service supplies data.
+- `HttpSuccess.Accepted()` and `HttpSuccess.AcceptedWithData()` return 202
+  for work queued for later. Both accept an optional location.
+- `HttpSuccess.NoContent()` returns 204 with an empty body.
+
+These options apply only to success. Failures keep their usual status and
+`ProblemDetails` or `ValidationProblemDetails` response.
 
 ## Working with results
 
@@ -311,8 +351,9 @@ default value of the underlying type. For value types, the serialized
 response alone may therefore be insufficient to distinguish a missing
 value from an explicitly supplied default value.
 
-Use `TryGetData` before HTTP mapping when that distinction affects
-how your endpoint should respond.
+`CreatedWithData` and `AcceptedWithData` check `TryGetData` for you.
+An explicit `0` produces a response body. A missing value leaves the body
+empty and preserves the chosen status and any `Location` header.
 
 ## Features
 
@@ -320,6 +361,7 @@ how your endpoint should respond.
 - Explicit handling of successful operations with and without data.
 - Data transformation and outcome matching.
 - Consistent HTTP mapping for Minimal APIs and controllers.
+- Optional response bodies for 201 and 202, and support for 204 No Content.
 - ProblemDetails and ValidationProblemDetails integration.
 - Built-in FluentValidation support.
 - Operational error classification through `ErrorKind`.
@@ -335,6 +377,7 @@ provides more detailed examples and guidance.
 
 - [Using Minimal APIs and controllers](src/Ghanavats.ResultPattern/docs/README.md#try-both-api-styles)
 - [Choosing a result and HTTP status mappings](src/Ghanavats.ResultPattern/docs/README.md#choosing-a-result)
+- [Choosing a success response](src/Ghanavats.ResultPattern/docs/README.md#choosing-a-success-response)
 - [Reading data with TryGetData](src/Ghanavats.ResultPattern/docs/README.md#reading-data-with-trygetdata)
 - [Handling outcomes with Match](src/Ghanavats.ResultPattern/docs/README.md#handling-outcomes-with-match)
 - [Transforming data with Map](src/Ghanavats.ResultPattern/docs/README.md#transforming-data-with-map)
@@ -349,8 +392,6 @@ and consistent HTTP responses across ASP.NET Core API styles.
 
 The following ideas are open for discussion.
 
-- Configurable successful HTTP responses, including 201, 202 and 204.
-- Greater control over HTTP responses when a successful result has no data.
 - Composition of operations through `Bind`.
 - Task-based result mapping.
 - Preservation of validation error codes.

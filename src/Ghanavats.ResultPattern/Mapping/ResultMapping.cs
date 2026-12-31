@@ -74,21 +74,15 @@ public static class ResultMapping
         {
             return Results.Ok(result);
         }
+        
+        var availableData = ResultDataAvailabilityHelper.GetResponseBody(result, success.WithData);
 
         switch (success.StatusCode)
         {
             case HttpStatusCode.Created:
-                if (success.WithData && result.TryGetData(out _))
-                {
-                    return Results.Created(success.Location, result);
-                }
-                return Results.Created(success.Location, null);
+                return Results.Created(success.Location, availableData);
             case HttpStatusCode.Accepted:
-                if (success.WithData && result.TryGetData(out _))
-                {
-                    return Results.Accepted(EscapeUriCharacters(success.Location), result);
-                }
-                return Results.Accepted(EscapeUriCharacters(success.Location));
+                return Results.Accepted(EscapeUriCharacters(success.Location), availableData);
             case HttpStatusCode.NoContent:
                 return Results.NoContent();
             default:
